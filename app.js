@@ -278,7 +278,6 @@ $('#kinds').addEventListener('click', e => {
 
 $('#addForm').addEventListener('submit', e => {
   e.preventDefault();
-  stopRec();
   const t = $('#entry'), text = t.value.trim();
   if (atts.some(a => a.status === 'uploading')) { note($('#addNote'), 'מחכים שהקבצים יסיימו לעלות…'); return; }
   if (atts.some(a => a.status === 'error')) { note($('#addNote'), 'יש קובץ שלא עלה. לחצו עליו כדי לנסות שוב, או הסירו אותו.', true); return; }
@@ -300,13 +299,12 @@ function renderEnd() {
   const qs = state.questions || DEFAULT_Q;
   if (qsBuiltFor !== state.date) {
     qsBuiltFor = state.date;
-    $('#qs').innerHTML = qs.map((q, i) => '<div class="q"><label for="q' + i + '">' + (i + 1) + '. ' + esc(q) + '</label><textarea id="q' + i + '" rows="3"></textarea><div class="row"><button type="button" class="mic" data-for="q' + i + '">הקלטה</button></div></div>').join('');
+    $('#qs').innerHTML = qs.map((q, i) => '<div class="q"><label for="q' + i + '">' + (i + 1) + '. ' + esc(q) + '</label><textarea id="q' + i + '" rows="3"></textarea></div>').join('');
     qs.forEach((_, i) => {
       const t = $('#q' + i), key = 'shiftlog-q' + i + '-' + state.date;
       t.value = (state.todayReport && state.todayReport.answers && state.todayReport.answers[i]) || ls.get(key) || '';
       t.addEventListener('input', () => ls.set(key, t.value));
     });
-    setupMics();
   }
   const tr = state.todayReport;
   $('#todayRepBox').hidden = !tr;
@@ -317,7 +315,6 @@ function renderEnd() {
 }
 
 $('#genBtn').addEventListener('click', async () => {
-  stopRec();
   const n = $('#genNote'), qs = (state && state.questions) || DEFAULT_Q;
   const answers = qs.map((_, i) => $('#q' + i).value.trim());
   const miss = answers.findIndex(a => !a);
@@ -492,66 +489,6 @@ $('#viewerClose').addEventListener('click', closeViewer);
 $('#viewer').addEventListener('click', e => { if (e.target.id === 'viewer' || e.target.id === 'viewerBody') closeViewer(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#viewer').hidden) closeViewer(); });
 
-/* ---------- dictation (Chrome speech recognition, Hebrew) ---------- */
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec = null, recTarget = null, recBtn = null, recOn = false;
-
-function setupMics() {
-  $$('.mic').forEach(b => {
-    if (b.dataset.ready) return;
-    b.dataset.ready = '1';
-    if (!SR) { b.hidden = true; return; }
-    const t = document.getElementById(b.dataset.for);
-    if (t && !t.nextElementSibling?.classList.contains('interim')) {
-      const d = document.createElement('div'); d.className = 'interim'; t.after(d);
-    }
-    b.addEventListener('click', () => {
-      if (recOn && recBtn === b) { stopRec(); return; }
-      stopRec();
-      startRec(document.getElementById(b.dataset.for), b);
-    });
-  });
-}
-
-function startRec(target, btn) {
-  recTarget = target; recBtn = btn; recOn = true;
-  btn.classList.add('on'); btn.textContent = 'עצור הקלטה';
-  const interim = target.nextElementSibling;
-  const begin = () => {
-    rec = new SR();
-    rec.lang = 'he-IL'; rec.continuous = false; rec.interimResults = true;
-    rec.onresult = ev => {
-      let fin = '', mid = '';
-      for (let i = ev.resultIndex; i < ev.results.length; i++) {
-        const r = ev.results[i];
-        if (r.isFinal) fin += r[0].transcript; else mid += r[0].transcript;
-      }
-      if (fin) {
-        const v = target.value;
-        target.value = (v && !/\s$/.test(v) ? v + ' ' : v) + fin.trim();
-        target.dispatchEvent(new Event('input'));
-      }
-      if (interim) interim.textContent = mid;
-    };
-    rec.onerror = ev => {
-      if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
-        recOn = false;
-        note($('#addNote'), 'אין הרשאה למיקרופון. אפשר לאשר בהגדרות האתר בדפדפן, או להקליד.', true);
-      }
-    };
-    rec.onend = () => { if (interim) interim.textContent = ''; if (recOn && recTarget === target) { try { begin(); } catch { stopRec(); } } else resetBtn(btn); };
-    try { rec.start(); } catch { stopRec(); }
-  };
-  begin();
-}
-function resetBtn(b) { if (b) { b.classList.remove('on'); b.textContent = 'הקלטה'; } }
-function stopRec() {
-  recOn = false;
-  if (rec) { try { rec.stop(); } catch {} }
-  resetBtn(recBtn);
-  rec = null; recTarget = null; recBtn = null;
-}
-
 /* ---------- mock backend (demo mode, data in this browser only) ---------- */
 function mock(action, req) {
   const KEY = 'shiftlog-mock-db';
@@ -651,7 +588,6 @@ setInterval(() => { if (token && document.visibilityState === 'visible') { flush
 document.addEventListener('visibilitychange', () => { if (token && document.visibilityState === 'visible') { flush(); refresh(); } });
 window.addEventListener('online', () => { offline = false; updateBanner(); flush(); refresh(); });
 window.addEventListener('offline', () => { offline = true; updateBanner(); });
-setupMics();
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
