@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>יומן מפעיל</title>
+<meta name="description" content="יומן משמרת יומי למפעילי מתקן הפילוט">
+<meta name="theme-color" content="#075b5b">
+<meta name="application-name" content="יומן מפעיל">
+<meta name="apple-mobile-web-app-title" content="יומן מפעיל">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <div>
+      <h1>יומן מפעיל</h1>
+      <div class="sub" id="todayLabel"></div>
+    </div>
+    <div class="who" id="who" hidden>
+      <span id="whoName"></span>
+      <button class="link-btn" id="logoutBtn" type="button">יציאה</button>
+    </div>
+  </div>
+</header>
+
+<div class="banner" id="banner" hidden></div>
+
+<!-- login -->
+<main class="wrap login" id="login" hidden>
+  <section class="card">
+    <h2>כניסה ליומן</h2>
+    <p class="muted">מכניסים את המייל שלכם ומקבלים קוד בן 6 ספרות. עושים את זה פעם אחת בכל טלפון.</p>
+    <form id="emailForm" autocomplete="on">
+      <label for="email">מייל</label>
+      <input id="email" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="name@example.com" required>
+      <button class="btn" id="emailBtn">שלחו לי קוד</button>
+    </form>
+    <form id="codeForm" hidden>
+      <label for="code">הקוד שקיבלתם במייל</label>
+      <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" placeholder="123456" required>
+      <button class="btn" id="codeBtn">כניסה</button>
+      <button class="link-btn" type="button" id="backBtn">מייל אחר / שליחה מחדש</button>
+    </form>
+    <p class="note" id="loginNote" hidden></p>
+  </section>
+</main>
+
+<!-- app -->
+<div id="app" hidden>
+  <nav class="tabs" role="tablist">
+    <div class="wrap tabs-in">
+      <button role="tab" data-tab="today" aria-selected="true">היום</button>
+      <button role="tab" data-tab="end" aria-selected="false">סוף יום</button>
+      <button role="tab" data-tab="archive" aria-selected="false">ארכיון</button>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <!-- TODAY -->
+    <section id="tab-today" class="tab">
+      <section class="card hand" aria-labelledby="h-hand">
+        <div class="row top-row">
+          <div>
+            <h2 id="h-hand">מסירה מהמשמרת הקודמת</h2>
+            <p class="muted" id="handMeta">טוען…</p>
+          </div>
+          <button class="btn" id="ackBtn" type="button" hidden>קראתי את הדוח</button>
+        </div>
+        <div id="hand"></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-issues">
+        <h2 id="h-issues">תקלות פתוחות <span class="count" id="issueCount"></span></h2>
+        <ul class="issues" id="issues"></ul>
+      </section>
+
+      <section class="card" aria-labelledby="h-add">
+        <h2 id="h-add">רישום חדש</h2>
+        <form id="addForm">
+          <textarea id="entry" rows="3" placeholder="למשל: לחץ במשאבה 2 ירד ל-3.1 בר, ניקיתי מסנן"></textarea>
+          <div class="kinds" id="kinds">
+            <button type="button" data-k="issue" aria-pressed="false">תקלה</button>
+            <button type="button" data-k="data" aria-pressed="false">נתון</button>
+            <button type="button" data-k="done" aria-pressed="false">בוצע</button>
+            <button type="button" data-k="note" aria-pressed="true">הערה</button>
+          </div>
+          <div class="attach-row">
+            <label class="att-btn">צלם תמונה<input type="file" id="camPhoto" accept="image/*" capture="environment" hidden></label>
+            <label class="att-btn">צלם וידאו<input type="file" id="camVideo" accept="video/*" capture="environment" hidden></label>
+            <label class="att-btn">מהגלריה<input type="file" id="gallery" accept="image/*,video/*" multiple hidden></label>
+          </div>
+          <div class="atts" id="atts"></div>
+          <div class="row">
+            <button type="button" class="mic" data-for="entry">הקלטה</button>
+            <button class="btn" id="addBtn">הוסף ליומן</button>
+          </div>
+          <p class="note" id="addNote" hidden></p>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="h-log">
+        <h2 id="h-log">הרישומים של היום</h2>
+        <ul class="log" id="log"></ul>
+      </section>
+    </section>
+
+    <!-- END OF DAY -->
+    <section id="tab-end" class="tab" hidden>
+      <section class="card">
+        <h2>סיכום סוף יום</h2>
+        <p class="muted">עונים על ארבע השאלות ולוחצים "הפק דוח". הדוח נבנה מכל הרישומים של היום ומהתקלות הפתוחות, והמפעיל של מחר יראה אותו בראש המסך.</p>
+        <div class="done-box" id="todayRepBox" hidden></div>
+        <div id="qs"></div>
+        <button class="btn wide" id="genBtn" type="button">הפק דוח יומי</button>
+        <p class="note" id="genNote" hidden></p>
+      </section>
+      <section class="card" id="todayRepCard" hidden>
+        <h2>הדוח של היום</h2>
+        <div id="todayRep"></div>
+      </section>
+    </section>
+
+    <!-- ARCHIVE -->
+    <section id="tab-archive" class="tab" hidden>
+      <section class="card">
+        <h2>ארכיון דוחות</h2>
+        <p class="muted">כל הדוחות היומיים, מהחדש לישן. לוחצים על דוח כדי לפתוח אותו.</p>
+        <div id="arc"></div>
+      </section>
+    </section>
+  </main>
+</div>
+
+<div class="viewer" id="viewer" hidden role="dialog" aria-label="תצוגת קובץ">
+  <button class="viewer-close" id="viewerClose" type="button" aria-label="סגירה">סגירה</button>
+  <div class="viewer-body" id="viewerBody"></div>
+</div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
