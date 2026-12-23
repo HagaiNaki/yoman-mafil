@@ -1,7 +1,7 @@
 // Service worker: keeps the app screens available offline. Data requests go straight to the network.
-const CACHE = 'shiftlog-v2';
+const CACHE = 'shiftlog-v3';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './config.js', './manifest.webmanifest',
-  './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
+  './naki-192.png', './naki-512.png', './naki-maskable-512.png', './naki-180.png', './naki-logo.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
